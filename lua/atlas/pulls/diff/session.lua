@@ -1,5 +1,6 @@
 local M = {}
 
+local aside = require("atlas.pulls.diff.aside")
 local comments = require("atlas.pulls.diff.comments")
 local config = require("atlas.config")
 local core_notify = require("atlas.core.notify")
@@ -82,6 +83,7 @@ local review_progress = { "󰝦", "󰪞", "󰪟", "󰪠", "󰪡", "󰪢", "󰪣"
 ---@field review_request { cancel: fun() }|nil
 ---@field note_target AtlasNoteTarget|nil
 ---@field worktree AtlasDiffWorktree|nil Detached worktree backing the head side, when one was claimed.
+---@field aside AtlasDiffAsideState|nil Notes panel (aside.nvim), when open.
 ---@field viewer_state table
 ---@field expanded_threads table<string, boolean>
 ---@field expanded_overlays boolean
@@ -268,20 +270,29 @@ function M.render(session)
 	end
 	local output = { deleted_lines = {}, deleted_hints = {} }
 	if session.current then
+		-- Notes shown in the aside panel are left out of the diff windows.
+		local notes_aside = aside.active(session)
 		if session.expanded_overlays then
 			hints.clear(session.current)
 			output.deleted_lines = comments.render(session, session.viewer_state.inline_deleted_lines == true)
-			notes.render(session)
+			if notes_aside then
+				notes.clear(session.current)
+			else
+				notes.render(session)
+			end
 		else
 			ui_comments.clear(session.current)
 			notes.clear(session.current)
 			local items, deleted = comments.hints(session, session.viewer_state.inline_deleted_lines == true)
-			vim.list_extend(items, notes.hints(session))
+			if not notes_aside then
+				vim.list_extend(items, notes.hints(session))
+			end
 			hints.render(session.current, items)
 			for line, line_items in pairs(deleted) do
 				output.deleted_hints[line] = hints.chunks(line_items)
 			end
 		end
+		aside.render(session)
 	end
 	review_panel.render(session.review_panel, session)
 	if session.current and session.render_view then
@@ -348,6 +359,7 @@ function M.detach(session, reason)
 	end
 	ui_comments.close_popup(session.id)
 	note_popup.close(session.id)
+	aside.close(session)
 	if session.current then
 		ui_comments.clear(session.current)
 		notes.clear(session.current)

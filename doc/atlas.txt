@@ -291,6 +291,7 @@ PULLS CONFIGURATION                              *atlas-pulls-configuration*
         layout = "inline", -- "inline" or "side-by-side"
         compact = true, -- initially show hunks plus surrounding context
         compact_context_lines = 3, -- context lines around hunks in compact mode
+        notes_display = "virtual_lines", -- or "aside": notes in an aside.nvim panel
         lsp = {
           enabled = false, -- real files on the new side, so LSP attaches
           dir = nil,       -- absolute path or fun(ctx): string|nil
@@ -719,6 +720,7 @@ Atlas emits these `User` events after setup or cleanup completes:
           },
           diff = {
             toggle_layout         = "t",
+            toggle_notes_aside    = "<leader>N",
             toggle_compact        = "gc",
             next_hunk             = "]h",
             previous_hunk         = "[h",

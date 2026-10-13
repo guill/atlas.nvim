@@ -1,5 +1,6 @@
 local M = {}
 
+local aside = require("atlas.pulls.diff.aside")
 local commits = require("atlas.pulls.diff.atlas.commits")
 local comments = require("atlas.pulls.diff.comments")
 local config = require("atlas.config")
@@ -350,6 +351,20 @@ local function register_keymaps(session)
 				session_api.notify(session, "error", err or "Unable to change diff layout")
 			end
 		end,
+		toggle_notes_aside = function()
+			if aside.active(session) then
+				aside.close(session)
+			else
+				local state = session.viewer_state --[[@as AtlasNativeDiffState]]
+				local ok, err =
+					aside.open(session, state.right.win or state.left.win, state.right.win and state.left.win)
+				if not ok then
+					session_api.notify(session, "warn", err or "Unable to open the notes panel")
+					return
+				end
+			end
+			session:render()
+		end,
 		toggle_compact = function()
 			local err = view.toggle_compact(session)
 			if err then
@@ -533,6 +548,13 @@ function M.open(session, on_done)
 			if session.review or session.note_target then
 				panel =
 					session_api.create_review_panel(session, string.format("atlas-diff://%d/review", session.tabpage))
+			end
+			if ((config.options.pulls or {}).diff or {}).notes_display == "aside" and session.note_target then
+				local opened, open_err =
+					aside.open(session, state.right.win or state.left.win, state.right.win and state.left.win)
+				if not opened then
+					session_api.notify(session, "warn", open_err or "Unable to open the notes panel")
+				end
 			end
 			session_api.set_current(session, view.current(session))
 			local selected_line = explorer.line_for_file(session, state.selected_index)

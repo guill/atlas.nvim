@@ -12,6 +12,7 @@ local review_panel = require("atlas.pulls.diff.ui.review_panel")
 ---@field reopen fun()
 ---@field refresh_review fun()
 ---@field toggle_layout fun()
+---@field toggle_notes_aside fun()
 ---@field toggle_compact fun()
 ---@field navigate_hunk fun(direction: 1|-1)
 ---@field navigate_file fun(direction: 1|-1)
@@ -228,6 +229,17 @@ function M.register_buffer(session, buf, actions)
 				opts = { silent = true, nowait = true },
 			})
 		)
+		if session.note_target then
+			add(
+				general,
+				item("pulls.review.diff.toggle_notes_aside", {
+					desc = "Toggle notes panel (aside.nvim)",
+					index = 10,
+					callback = run(actions.toggle_notes_aside),
+					opts = { silent = true, nowait = true },
+				})
+			)
+		end
 		if buf == state.commits_panel.buf then
 			if session.review then
 				add(

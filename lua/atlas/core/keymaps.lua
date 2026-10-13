@@ -64,6 +64,7 @@ local config = require("atlas.config")
 
 ---@class AtlasPullsReviewDiffKeymaps
 ---@field toggle_layout? AtlasKeymapValue
+---@field toggle_notes_aside? AtlasKeymapValue
 ---@field toggle_compact? AtlasKeymapValue
 ---@field next_hunk? AtlasKeymapValue
 ---@field previous_hunk? AtlasKeymapValue
@@ -220,6 +221,7 @@ local config = require("atlas.config")
 ---| "pulls.review.explorer.toggle_file_reviewed"
 ---| "pulls.review.explorer.toggle_commits"
 ---| "pulls.review.diff.toggle_layout"
+---| "pulls.review.diff.toggle_notes_aside"
 ---| "pulls.review.diff.toggle_compact"
 ---| "pulls.review.diff.next_hunk"
 ---| "pulls.review.diff.previous_hunk"

@@ -60,6 +60,7 @@
 ---@field compact boolean|nil
 ---@field compact_context_lines integer|nil
 ---@field comment_display "virtual_lines"|"virtual_text"|nil
+---@field notes_display "virtual_lines"|"aside"|nil "aside" shows local notes in an aside.nvim panel (optional dependency).
 ---@field explorer AtlasPullsDiffExplorerConfig|nil
 ---@field review_panel AtlasPullsDiffReviewPanelConfig|nil
 ---@field lsp AtlasPullsDiffLspConfig|nil
@@ -175,6 +176,7 @@ M.options = {
 			compact = true,
 			compact_context_lines = 3,
 			comment_display = "virtual_lines",
+			notes_display = "virtual_lines",
 			review_panel = {
 				hidden = true,
 				height = 10,
@@ -283,6 +285,7 @@ M.options = {
 				},
 				diff = {
 					toggle_layout = "t",
+					toggle_notes_aside = "<leader>N",
 					toggle_compact = "gc",
 					next_hunk = "]h",
 					previous_hunk = "[h",

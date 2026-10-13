@@ -67,6 +67,9 @@ local function visible(session)
 	return notes, outdated
 end
 
+M.anchor_line = anchor_line
+M.visible = visible
+
 ---@param session AtlasDiffSession
 ---@return AtlasDiffHint[]
 function M.hints(session)
@@ -253,6 +256,25 @@ function M.delete_at_cursor(session, buf)
 	return true
 end
 
+---@param document AtlasDiffDocument
+---@param line integer
+---@param body string
+---@return AtlasNoteInput
+local function note_input(document, line, body)
+	local first = math.max(1, line - 2)
+	local context = {}
+	for index = first, math.min(#document.new.lines, line + 2) do
+		context[#context + 1] = document.new.lines[index]
+	end
+	return {
+		file_path = document.new.path,
+		line = line,
+		body = body,
+		type = "note",
+		context = { start_line = first, lines = context },
+	}
+end
+
 ---@param session AtlasDiffSession
 ---@param buf integer
 function M.add_at_cursor(session, buf)
@@ -266,18 +288,7 @@ function M.add_at_cursor(session, buf)
 		return
 	end
 	local line = vim.api.nvim_win_get_cursor(0)[1]
-	local first = math.max(1, line - 2)
-	local context = {}
-	for index = first, math.min(#document.new.lines, line + 2) do
-		context[#context + 1] = document.new.lines[index]
-	end
-	note_editor.create(session.note_target, {
-		file_path = document.new.path,
-		line = line,
-		body = "",
-		type = "note",
-		context = { start_line = first, lines = context },
-	}, function(saved, err)
+	note_editor.create(session.note_target, note_input(document, line, ""), function(saved, err)
 		if not saved then
 			notify(session, "error", err or "Unable to save local note")
 			return
@@ -286,6 +297,64 @@ function M.add_at_cursor(session, buf)
 		session:render()
 		notify(session, "success", "Local note added")
 	end)
+end
+
+-- Direct store writes for editors that collect the text themselves (the aside panel). Each one
+-- re-renders, which brings every display back in line with the store.
+
+---@param session AtlasDiffSession
+---@param line integer
+---@param body string
+function M.create(session, line, body)
+	local document = session.current and session.current.document
+	if not session.note_target or not document or document.binary or document.status == "deleted" then
+		return session:render()
+	end
+	local saved, err = store.add(session.note_target, note_input(document, line, body))
+	if saved then
+		upsert(session.notes, saved)
+		notify(session, "success", "Local note added")
+	else
+		notify(session, "error", err or "Unable to save local note")
+	end
+	session:render()
+end
+
+---@param session AtlasDiffSession
+---@param id string
+---@param body string
+function M.set_body(session, id, body)
+	if not session.note_target then
+		return
+	end
+	local updated, err = store.update(session.note_target, id, { body = body })
+	if updated then
+		upsert(session.notes, updated)
+		notify(session, "success", "Local note updated")
+	else
+		notify(session, "error", err or "Unable to update local note")
+	end
+	session:render()
+end
+
+---@param session AtlasDiffSession
+---@param id string
+function M.remove(session, id)
+	if not session.note_target then
+		return
+	end
+	local deleted, err = store.delete(session.note_target, id)
+	if deleted then
+		for index = #session.notes, 1, -1 do
+			if session.notes[index].id == id then
+				table.remove(session.notes, index)
+			end
+		end
+		notify(session, "success", "Local note deleted")
+	else
+		notify(session, "error", err or "Unable to delete local note")
+	end
+	session:render()
 end
 
 ---@param session AtlasDiffSession

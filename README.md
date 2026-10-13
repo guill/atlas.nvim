@@ -43,6 +43,7 @@ Review pull requests and manage issues across GitHub, GitLab, Bitbucket and Jira
     "MeanderingProgrammer/render-markdown.nvim", -- optional but recommended
     "esmuellert/codediff.nvim", -- optional (PullRequest diff)
     "sindrets/diffview.nvim", -- optional; or "dlyongemallo/diffview-plus.nvim"
+    "guill/aside.nvim", -- optional (local notes in a side panel)
   },
   -- See Configuration below
   ---@type AtlasConfig
@@ -443,6 +444,9 @@ pulls = {
     layout = "inline", -- "inline" or "side-by-side".
     compact = true, -- Start with only changed hunks and surrounding context visible.
     compact_context_lines = 3, -- Context lines shown around hunks in compact mode.
+    -- "aside" shows local notes in an aside.nvim panel next to the diff (needs guill/aside.nvim),
+    -- lined up with their code and editable in place (`:w` saves). Toggle with `<leader>N`.
+    notes_display = "virtual_lines",
     lsp = {
       -- Back the new side of the diff with a detached worktree at the PR head so it is made of
       -- real files and your language servers attach to it (AtlasDiff only). Off by default.
@@ -909,6 +913,7 @@ keymaps = {
       },
       diff = {
         toggle_layout = "t",
+        toggle_notes_aside = "<leader>N", -- AtlasDiff with aside.nvim installed
         toggle_compact = "gc",
         next_hunk = "]h",
         previous_hunk = "[h",
